@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Español de Bogotá</title>
-<meta name="claude:search" content="A Duolingo-style Spanish practice app for complete beginners, focused on Bogotá, Colombia Spanish, with a bonus Dominican slang unit. Work through units on a lesson path with multiple-choice, typing and matching exercises, flip flashcards, hear pronunciation, and keep a streak, XP and daily goal. Spaced repetition brings words back for review.">
+<meta name="claude:search" content="A Duolingo-style Spanish practice app for complete beginners, focused on Bogotá, Colombia Spanish, with a Dominican slang unit. Work through units on a lesson path with multiple-choice, typing and matching exercises, flip flashcards, hear pronunciation, and keep a streak, XP and daily goal. Spaced repetition brings words back for review.">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,8 +16,9 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1626);--ink:light-dark(#0e1b2c,#eef2f7);--mute:light-dark(#5b6878,#9fb0c4);--blue:#003893;--blue2:light-dark(#e8eef7,#14253d);--red:#CE1126;--ok:#1f8a4c;--okbg:light-dark(#dff3e6,#12301f);--badbg:light-dark(#fbe1e4,#3a1218);--line:light-dark(#d9e0e8,#24364f);--card:light-dark(#fff,#11203a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,ui-rounded,"SF Pro Rounded",system-ui,sans-serif;overflow-x:clip}
-button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+html{overflow-x:clip;overscroll-behavior-x:none;touch-action:pan-y pinch-zoom}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,ui-rounded,"SF Pro Rounded",system-ui,sans-serif;overflow-x:clip}
+button{touch-action:manipulation;font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:focus-visible,input:focus-visible{outline:3px solid #4a90e2;outline-offset:2px}
 .btn{min-height:50px;padding:12px 22px;border-radius:16px;font-weight:900;font-size:17px;background:var(--red);color:#fff;box-shadow:0 4px 0 #8d0b1a;width:100%}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #8d0b1a}
@@ -49,12 +50,18 @@ header .wrap{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justif
 </div></header>
 
 <style>
-#app{padding:22px 0 40px}
+#app{padding:22px 16px 40px;overflow-x:clip}
+#app.full{min-height:100vh;min-height:100dvh}
 .hint{color:var(--mute);font-size:15px;margin:0 0 6px}
 h1{font-size:34px;line-height:1.05;margin:0 0 8px;font-weight:900}
-.review{display:flex;gap:14px;align-items:center;background:var(--blue2);border-radius:18px;padding:14px 16px;margin:18px 0 8px}
+.next{background:var(--red);color:#fff;border-radius:18px;padding:16px;margin:16px 0 10px}
+.next p{margin:0 0 12px;font-weight:700}.next b{display:block;font-size:22px;line-height:1.2;font-weight:900}
+.next .btn{background:#fff;color:#b50e20;box-shadow:0 4px 0 #8d0b1a}
+.review{display:flex;gap:14px;align-items:center;background:var(--blue2);border-radius:18px;padding:14px 16px;margin:10px 0 8px}
 .review p{margin:0;flex:1;font-weight:700}
 .review .btn{width:auto;flex:none}
+.node.st b{background:#FCD116;box-shadow:0 5px 0 #b08f00}.node.st{background:var(--line)}.node.st.ok{background:var(--red)}
+.node.st:active b{box-shadow:0 2px 0 #b08f00}
 .path{display:flex;flex-direction:column;align-items:center;gap:26px;padding:20px 0}
 .unit{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 .node{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:30px;color:#fff;background:conic-gradient(var(--red) calc(var(--p)*1%),var(--line) 0);padding:7px}
@@ -105,10 +112,6 @@ input.ans{width:100%;font:inherit;font-size:18px;font-weight:700;padding:14px 16
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .row .btn{flex:1;width:auto;min-width:120px}
 .count{text-align:center;color:var(--mute);font-weight:800;margin:6px 0 0}
-.stories{background:var(--red);color:#fff;margin-top:10px}
-.stories .btn{background:#fff;color:var(--red);box-shadow:0 4px 0 #8d0b1a}
-.srow{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.srow small{display:block;color:var(--mute);font-size:14px}.srow em{font-style:normal;color:var(--red);flex:none}
 .shead{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
 .shead h1{margin:0;font-size:30px}.shead .btn{width:auto}
 .story{display:grid;gap:12px;padding-bottom:20px}
@@ -133,7 +136,7 @@ const U=[
 {id:'num',t:'Números',d:'Numbers',c:[["uno","one"],["dos","two"],["tres","three"],["cuatro","four"],["cinco","five"],["seis","six"],["siete","seven"],["ocho","eight"],["nueve","nine"],["diez","ten"]]},
 {id:'com',t:'Comida',d:'Food and drink',c:[["agua","water"],["una cerveza","a beer"],["un tinto","a black coffee"],["pollo","chicken"],["arroz","rice"],["fríjoles","beans"],["plátano","plantain"],["la cuenta, por favor","the check, please"],["tengo hambre","I'm hungry"],["está rico","it's delicious"]]},
 {id:'mov',t:'Moverse',d:'Getting around',c:[["el centro","downtown"],["el aeropuerto","the airport"],["a la derecha","to the right"],["a la izquierda","to the left"],["derecho","straight ahead"],["aquí","here"],["allá","over there"],["pare aquí","stop here"],["¿cuánto es hasta el centro?","how much to downtown?"],["estoy perdido","I'm lost"]]},
-{id:'bog',t:'Habla rola',d:'Bogotá slang',c:[["¿qué más?","what's up? how are you?"],["parce","buddy, friend"],["chévere","cool, great"],["bacano","awesome"],["¡qué pena!","sorry, how embarrassing"],["de una","sure, right away"],["¿me regala un tinto?","can I get a coffee? (polite)"],["listo","okay, sounds good"],["rumbear","to go out partying"],["¡qué nota!","how great!"]]},
+{id:'dom',t:'Dominicanismos',d:'Dominican slang',c:[['¿qué lo que?',"what's up?"],['tranquilo','chill, all good'],['vaina','thing, stuff'],['chévere','cool, great'],['jevi','awesome'],['un chin','a little bit'],['guagua','bus'],['ahorita','in a bit (maybe hours)'],['colmado','corner store'],['concho','shared taxi']]},
 {id:'soy',ph:'Building sentences',t:'Yo soy',d:'About you',c:[["¿cómo se llama?","what is your name? (usted)"],["¿de dónde es?","where are you from? (usted)"],["soy de los Estados Unidos","I am from the United States"],["soy estadounidense","I am American"],["¿a qué se dedica?","what do you do for work? (usted)"],["trabajo en negocios","I work in business"],["vivo aquí","I live here"],["estoy de vacaciones","I am on vacation"],["¿cuántos años tiene?","how old are you? (usted)"],["es mi primera vez aquí","it is my first time here"]]},
 {id:'est',t:'Estar',d:'Feelings and places',c:[["estoy bien","I am fine"],["estoy cansado","I am tired"],["estoy feliz","I am happy"],["estoy aburrido","I am bored"],["estoy listo","I am ready"],["¿dónde está?","where are you? (usted)"],["estoy en el hotel","I am at the hotel"],["está cerca","it is close"],["está lejos","it is far"],["está cerrado","it is closed"]]},
 {id:'num2',t:'Números grandes',d:'Big numbers and pesos',c:[["once","eleven"],["quince","fifteen"],["veinte","twenty"],["treinta","thirty"],["cincuenta","fifty"],["cien","one hundred"],["quinientos","five hundred"],["mil","one thousand"],["son veinte mil pesos","that is 20,000 pesos"],["¿tiene cambio?","do you have change?"]]},
@@ -160,11 +163,10 @@ const U=[
 {id:'sser',t:'Triste serenata',d:'YoSoyMatt',c:[["triste","sad"],["la serenata","the serenade"],["cantar","to sing"],["la guitarra","the guitar"],["bajo tu ventana","under your window"],["la luna","the moon"],["te fuiste","you left"],["me duele","it hurts me"],["sin ti","without you"],["llorar","to cry"]]},
 {id:'srosa',t:'Rosa',d:'J Balvin · Medellín',c:[["rosa","pink"],["los colores","the colors"],["rojo","red"],["amarillo","yellow"],["azul","blue"],["verde","green"],["morado","purple"],["negro","black"],["blanco","white"],["el parche","the hangout, the plan (Colombia)"]]},
 {id:'sesp',t:'Espacio en tu corazón',d:'Enrique Iglesias',c:[["el espacio","the space, room"],["un espacio en tu corazón","a place in your heart"],["déjame entrar","let me in"],["abrir","to open"],["esperar","to wait"],["la oportunidad","the chance"],["dame una oportunidad","give me a chance"],["para siempre","forever"],["mi vida","my life (also: darling)"],["quédate conmigo","stay with me"]]},
-{id:'sculpa',t:'Échame la culpa',d:'Luis Fonsi, Demi Lovato',c:[["échame la culpa","blame me"],["la culpa","the blame, the fault"],["es mi culpa","it's my fault"],["no es tu culpa","it's not your fault"],["el error","the mistake"],["olvídalo","forget it"],["me da igual","I don't care"],["ya no","not anymore"],["despacio","slowly"],["¿quién tiene la culpa?","whose fault is it?"]]},
-{id:'dom',ph:'Bonus',t:'Dominicanismos',d:'Dominican slang',c:[['¿qué lo que?',"what's up?"],['tranquilo','chill, all good'],['vaina','thing, stuff'],['chévere','cool, great'],['jevi','awesome'],['un chin','a little bit'],['guagua','bus'],['ahorita','in a bit (maybe hours)'],['colmado','corner store'],['concho','shared taxi']]}
+{id:'sculpa',t:'Échame la culpa',d:'Luis Fonsi, Demi Lovato',c:[["échame la culpa","blame me"],["la culpa","the blame, the fault"],["es mi culpa","it's my fault"],["no es tu culpa","it's not your fault"],["el error","the mistake"],["olvídalo","forget it"],["me da igual","I don't care"],["ya no","not anymore"],["despacio","slowly"],["¿quién tiene la culpa?","whose fault is it?"]]}
 ];
 const ST=[
-{id:'tienda',t:'En la tienda',lv:'After unit 4',c:{N:['Narrator','rounded'],J:['Don Jorge','glassy'],M:['Max','buttery']},L:[
+{id:'tienda',t:'En la tienda',af:'com',c:{N:['Narrator','rounded'],J:['Don Jorge','glassy'],M:['Max','buttery']},L:[
 ['N','Es sábado por la mañana. Hace frío en Bogotá. Max va a la tienda de la esquina.',"It's Saturday morning. It's cold in Bogotá. Max goes to the corner store."],
 ['J','Buenos días, veci. ¿Qué más? ¿Qué le provoca?','Good morning, neighbor. How are you? What would you like?'],
 {q:'What does Don Jorge ask Max?',o:['What he would like','Where he is from','What time it is'],a:0},
@@ -178,7 +180,7 @@ const ST=[
 ['M','Muchas gracias. ¡Que esté bien!','Thanks a lot. Take care!'],
 ['J','A la orden, veci.','At your service, neighbor.'],
 {q:'What does "a la orden" mean here?',o:['At your service','Give me an order','In order'],a:0}]},
-{id:'centro',t:'Rumbo al centro',lv:'After unit 5',c:{N:['Narrator','rounded'],P:['Pedro','glassy'],M:['Max','buttery']},L:[
+{id:'centro',t:'Rumbo al centro',af:'mov',c:{N:['Narrator','rounded'],P:['Pedro','glassy'],M:['Max','buttery']},L:[
 ['N','Max quiere ir a La Candelaria, en el centro. Toma un taxi.','Max wants to go to La Candelaria, downtown. He takes a taxi.'],
 ['P','Buenas tardes. ¿Para dónde va?','Good afternoon. Where are you headed?'],
 ['M','Al centro, a La Candelaria, por favor. ¿Está lejos?','Downtown, to La Candelaria, please. Is it far?'],
@@ -193,7 +195,7 @@ const ST=[
 ['P','Son diecinueve mil. ¡Que le vaya bien!',"That's 19,000. Have a good one!"],
 {q:'How much did the ride cost?',o:['19,000 pesos','20,000 pesos','40,000 pesos'],a:0},
 {q:'What is "el trancón"?',o:['A traffic jam','A taxi meter','A street corner'],a:0}]},
-{id:'frio',t:'¡Qué frío!',lv:'After unit 15',c:{N:['Narrator','rounded'],A:['Doña Martha','airy'],M:['Max','buttery']},L:[
+{id:'frio',t:'¡Qué frío!',af:'hot',c:{N:['Narrator','rounded'],A:['Doña Martha','airy'],M:['Max','buttery']},L:[
 ['N','Es de noche. Max está en su apartamento. Hace mucho frío y no hay agua caliente.',"It's night. Max is in his apartment. It's very cold and there's no hot water."],
 ['M','Doña Martha, qué pena con usted. No hay agua caliente en la ducha.',"Doña Martha, I'm so sorry to bother you. There's no hot water in the shower."],
 ['A','Ay, qué pena, mijo. El calentador no funciona hoy.',"Oh, I'm sorry, dear. The water heater isn't working today."],
@@ -206,7 +208,7 @@ const ST=[
 ['A','¡Jajaja! Un momentico, mijo. Hoy mismo.','Hahaha! Just a moment, dear. Today.'],
 {q:'What does Doña Martha bring Max?',o:['Another blanket','A heater','A coffee'],a:0},
 {q:'When is the repairman coming?',o:['Today','Tomorrow','Next week'],a:0}]},
-{id:'salsa',t:'Noche de salsa',lv:'After unit 17',c:{N:['Narrator','rounded'],L:['Laura','airy'],M:['Max','buttery']},L:[
+{id:'salsa',t:'Noche de salsa',af:'ami',c:{N:['Narrator','rounded'],L:['Laura','airy'],M:['Max','buttery']},L:[
 ['N','Es viernes por la noche. Max está en un bar de salsa.',"It's Friday night. Max is at a salsa bar."],
 ['L','Hola. Usted no es de aquí, ¿cierto?',"Hi. You're not from here, right?"],
 ['M','No, soy de los Estados Unidos. ¿Y usted?',"No, I'm from the United States. And you?"],
@@ -221,7 +223,7 @@ const ST=[
 ['M','¡Qué bacano! ¿Me da su número?','So awesome! Can I have your number?'],
 ['L','Claro. Escríbame por WhatsApp.','Of course. Text me on WhatsApp.'],
 {q:'What does "¡de una!" mean?',o:['Sure, right away','One more time','Not today'],a:0}]},
-{id:'usaquen',t:'El mercado de Usaquén',lv:'After unit 18',c:{N:['Narrator','rounded'],R:['Doña Rosa','airy'],M:['Max','buttery']},L:[
+{id:'usaquen',t:'El mercado de Usaquén',af:'cmp',c:{N:['Narrator','rounded'],R:['Doña Rosa','airy'],M:['Max','buttery']},L:[
 ['N','Es domingo. Max está en el mercado de pulgas de Usaquén. Quiere comprar una ruana.',"It's Sunday. Max is at the Usaquén flea market. He wants to buy a ruana (a wool poncho)."],
 ['R','Buenas, sumercé. ¿Qué busca?','Hello, dear. What are you looking for?'],
 ['M','Solo estoy mirando, gracias.',"I'm just looking, thanks."],
@@ -237,7 +239,7 @@ const ST=[
 ['R','Sí, gris y café.','Yes, gray and brown.'],
 ['M','Me llevo la gris.',"I'll take the gray one."],
 {q:'What is the final price?',o:['65,000 pesos','60,000 pesos','70,000 pesos'],a:0}]},
-{id:'ayerbog',t:'¿Qué hizo ayer?',lv:'After unit 20',c:{A:['Andrés','glassy'],M:['Max','buttery']},L:[
+{id:'ayerbog',t:'¿Qué hizo ayer?',af:'pas',c:{A:['Andrés','glassy'],M:['Max','buttery']},L:[
 ['A','¡Quiubo, Max! ¿Bien o qué? ¿Qué hizo ayer?',"Hey, Max! All good? What did you do yesterday?"],
 ['M','Ayer subí a Monserrate con Laura.','Yesterday I went up Monserrate with Laura.'],
 ['A','¡Qué chévere! ¿Y qué comieron?','Cool! And what did you eat?'],
@@ -261,7 +263,7 @@ const keys=u=>u.c.map((_,i)=>u.id+':'+i);
 const allKeys=()=>U.flatMap(keys);
 const blank=()=>({xp:0,streak:0,last:'',day:'',dayxp:0,goal:30,c:{},st:{},ld:{}});
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s.xp=='number')return Object.assign(blank(),s)}catch(e){}return blank()}
-let S=load(),view='home',sess=null,deck=null,story=null,docRef=null,writing=false,again=false,tts=null;
+let S=load(),view='home',sess=null,deck=null,story=null,docRef=null,writing=false,again=false;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(docRef)push()}
 async function push(){if(writing){again=true;return}writing=true;try{await docRef.set(JSON.parse(JSON.stringify(S)))}catch(e){}writing=false;if(again){again=false;push()}}
 const isDue=k=>S.c[k]&&S.c[k].due<=day();
@@ -279,29 +281,45 @@ function stats(){
   $('goaltxt').textContent=Math.min(dx,S.goal)+'/'+S.goal;
 }
 
-let VOICE=null,warm=false;
-function pickVoice(){try{const v=speechSynthesis.getVoices();VOICE=v.find(x=>/es[-_]CO/i.test(x.lang))||v.find(x=>/es[-_](US|MX|419)/i.test(x.lang))||v.find(x=>/^es/i.test(x.lang))||null}catch(e){}}
-try{pickVoice();speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}
-addEventListener('pointerdown',()=>{if(warm)return;warm=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}},true);
-function speak(text,voice,pitch){
-  if(VOICE&&!voice){fallback(text,pitch);return}
-  if(tts){const o={language:'es'};if(voice)o.voice=voice;tts.speak(text,o).catch(()=>fallback(text,pitch));return}
-  fallback(text,pitch);
+/* Audio: recorded clips, one pack per unit or story, fetched ahead and decoded so a tap plays at once.
+   The phone's own voice is only the fallback when a pack cannot load. */
+let AC=null,VOICE=null,playing=null,want=0;
+const packs={},bufs={};
+function ctx(){if(!AC){const X=window.AudioContext||window.webkitAudioContext;if(X){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}AC=new X({latencyHint:'interactive'})}}return AC}
+function wake(){const c=ctx();if(c&&c.state!='running')c.resume().catch(()=>{})}
+for(const t of['pointerdown','touchend'])addEventListener(t,wake,{capture:true,passive:true});
+function pack(id){return packs[id]||(packs[id]=fetch('audio/'+id+'.json?v=1').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete packs[id];throw e}))}
+const clip=k=>bufs[k]||(bufs[k]=pack(k.split(':')[0]).then(p=>{const b=atob(p[k.split(':')[1]]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Promise((ok,no)=>ctx().decodeAudioData(a.buffer,ok,no))}).then(b=>{bufs[k].b=b;return b}).catch(e=>{delete bufs[k];throw e}));
+const ready=ks=>ks.forEach(k=>clip(k).catch(()=>{}));
+const storyKeys=id=>ST.find(s=>s.id==id).L.map((l,i)=>Array.isArray(l)?'st-'+id+':'+i:0).filter(Boolean);
+function hush(){want++;if(playing){try{playing.stop()}catch(e){}playing=null}try{speechSynthesis.cancel()}catch(e){}}
+function start1(b){const c=ctx(),n=c.createBufferSource();n.buffer=b;n.connect(c.destination);n.start();playing=n}
+function speak(k,text){
+  if(playing||want)hush();const me=++want;wake();
+  const h=bufs[k];if(h&&h.b){start1(h.b);return}
+  clip(k).then(b=>{if(me==want)start1(b)}).catch(()=>{if(me==want)phone(text)});
 }
-function fallback(text,pitch){try{if(!VOICE)pickVoice();const u=new SpeechSynthesisUtterance(text);if(pitch)u.pitch=pitch;u.voice=VOICE;u.lang=VOICE?VOICE.lang:'es-CO';u.rate=.9;if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function phone(text){try{const v=speechSynthesis.getVoices();VOICE=VOICE||v.find(x=>/es[-_](CO|US|MX|419)/i.test(x.lang))||v.find(x=>/^es/i.test(x.lang))||null;const u=new SpeechSynthesisUtterance(text);if(VOICE)u.voice=VOICE;u.lang=VOICE?VOICE.lang:'es-CO';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+async function stock(){for(const id of[...U.map(u=>u.id),...ST.map(s=>'st-'+s.id)]){try{await pack(id)}catch(e){return}}}
 const SPK=`<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z" fill="#fff"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
 const spk=k=>`<button class="spk" data-a="say" data-v="${k}" aria-label="Hear it">${SPK}</button>`;
 
+const need=u=>Math.ceil(u.c.length/4);
+const lessons=u=>Math.min(need(u),(S.ld&&S.ld[u.id]!=null)?S.ld[u.id]:Math.ceil(learned(u)/4));
+function nextUp(){for(const u of U){if(lessons(u)<need(u))return{u};const s=ST.find(x=>x.af==u.id);if(s&&!S.st[s.id])return{s}}return null}
 function home(){
-  const d=dueAll().length;
+  const d=dueAll().length,n=nextUp();
   return `<p class="hint">Beginner · Bogotá, Colombia</p><h1>Tu camino</h1>
-  <div class="review"><p>${d?d+' word'+(d>1?'s':'')+' due for review':'No reviews due. Start a lesson below.'}</p>${d?'<button class="btn" data-a="review">Review</button>':''}</div>
-  <div class="review stories"><p>Historias: ${ST.filter(s=>S.st[s.id]).length}/${ST.length} audio stories done</p><button class="btn" data-a="stories">Listen</button></div>
-  <p class="key">Blue fills as you finish lessons (3 per unit). The red ring shows the words you know.</p>
-  <div class="path">${U.map((u,i)=>{const l=learned(u),g=strong(u),n=u.c.length,off=[0,70,0,-70][i%4],need=Math.ceil(n/4),ld=Math.min(need,(S.ld&&S.ld[u.id]!=null)?S.ld[u.id]:Math.ceil(l/4)),done=ld>=need&&l==n,lab=`${ld>=need?'Lessons done':'Lesson '+Math.min(ld+1,need)+' of '+need} · ${l}/${n} words known`;return `${i==0?'<h2>Survival</h2>':u.ph?`<h2>${u.ph}</h2>`:''}<div class="unit" style="transform:translateX(${off}px)">
-  <button class="node" style="--p:${l/n*100};--f:${ld/need*100}" data-a="lesson" data-v="${u.id}" aria-label="Start ${u.t} lesson"><b>${done?CHK:i+1}</b></button>
-  <h3>${u.t}</h3><small>${u.d}</small><small class="prg">${lab}</small><button class="link" data-a="cards" data-v="${u.id}">Flashcards</button></div>`}).join('')}</div>`;
+  ${n?`<div class="next"><p>Up next<b>${n.s?'Story: '+n.s.t:n.u.t}</b>${n.s?'Listen and answer a few questions':`${n.u.d} · lesson ${lessons(n.u)+1} of ${need(n.u)}`}</p><button class="btn" data-a="${n.s?'story':'lesson'}" data-v="${(n.s||n.u).id}">${n.s?'Listen':'Start'}</button></div>`:''}
+  ${d?`<div class="review"><p>${d} word${d>1?'s':''} due for review</p><button class="btn alt" data-a="review">Review</button></div>`:''}
+  <p class="key">Blue fills as you finish lessons (3 per unit). The red ring shows the words you know. Yellow circles are audio stories that use the units above them.</p>
+  <div class="path">${U.map((u,i)=>{const l=learned(u),n=u.c.length,off=[0,70,0,-70][i%4],nd=need(u),ld=lessons(u),done=ld>=nd&&l==n,lab=`${ld>=nd?'Lessons done':'Lesson '+(ld+1)+' of '+nd} · ${l}/${n} words known`,st=ST.find(x=>x.af==u.id);return `${i==0?'<h2>Survival</h2>':u.ph?`<h2>${u.ph}</h2>`:''}<div class="unit" style="transform:translateX(calc(${off/70}*min(70px,14vw)))" data-p="${u.id}">
+  <button class="node" style="--p:${l/n*100};--f:${ld/nd*100}" data-a="lesson" data-v="${u.id}" aria-label="Start ${u.t} lesson"><b>${done?CHK:i+1}</b></button>
+  <h3>${u.t}</h3><small>${u.d}</small><small class="prg">${lab}</small><button class="link" data-a="cards" data-v="${u.id}">Flashcards</button></div>${st?`<div class="unit" data-p="${st.id}">
+  <button class="node st ${S.st[st.id]?'ok':''}" data-a="story" data-v="${st.id}" aria-label="Play story ${esc(st.t)}"><b>${EAR}</b></button>
+  <h3>${esc(st.t)}</h3><small>Audio story</small><small class="prg">${S.st[st.id]?'Done · tap to replay':'+10 XP'}</small></div>`:''}`}).join('')}</div>`;
 }
+const EAR='<svg width="42" height="42" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z" fill="#0e1b2c"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" stroke="#0e1b2c" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
 
 function build(ks,isReview){
   const it=[];
@@ -323,7 +341,7 @@ function lesson(uid){
   start(build(pick,false),uid);
 }
 function review(){start(build(shuf(dueAll()).slice(0,8),true))}
-function start(items,unit){sess={unit:unit||null,items,i:0,sel:null,fb:null,right:0,tries:0,xp:0,up:{},m:null,total:items.length};view='lesson';render()}
+function start(items,unit){ready([...new Set(items.flatMap(x=>x.ks||[x.k]))]);sess={unit:unit||null,items,i:0,sel:null,fb:null,right:0,tries:0,xp:0,up:{},m:null,total:items.length};view='lesson';render()}
 
 function opts(k,field){
   const c=card(k),pool=shuf(allKeys().filter(x=>x!=k&&card(x).u==c.u).map(x=>card(x)[field]).filter(v=>v!=c[field]));
@@ -375,14 +393,15 @@ function check(){
   }
   s.tries++;if(ok){s.right++;s.xp+=2}else s.items.push({t:it.t,k:it.k});
   grade(it.k,ok);s.fb={ok,msg};
-  if(it.t!='mcr')speak(c.es);
+  if(it.t!='mcr')speak(it.k,c.es);
   render();
 }
 function next(){
   const s=sess;s.i++;s.sel=null;s.fb=null;s.typed='';s.m=null;
   if(s.i>=s.items.length)return finish();
   render();
-  const a=$('ans');if(a)a.focus();
+  const q=document.querySelector('.top');if(q&&q.getBoundingClientRect().top<0)toApp();
+  const a=$('ans');if(a)a.focus({preventScroll:true});
 }
 function award(gain){
   const t=day(),y=day(-1);
@@ -392,16 +411,11 @@ function award(gain){
 }
 function finish(){if(sess.unit){S.ld=S.ld||{};const u=U.find(x=>x.id==sess.unit);S.ld[sess.unit]=Math.max(S.ld[sess.unit]!=null?S.ld[sess.unit]:Math.ceil(learned(u)/4)-1,0)+1}const gain=sess.xp+5;award(gain);save();sess.gain=gain;view='done';render()}
 
-function storiesView(){
-  return `<div class="top"><button class="x" data-a="home" aria-label="Back">×</button><h1 style="margin:0">Historias</h1></div>
-  <p class="hint">Short audio stories. Tap any line to see the English. Turn on listening mode to hide the Spanish.</p>
-  <div class="opts">${ST.map(s=>`<button class="opt srow" data-a="story" data-v="${s.id}"><span>${esc(s.t)}<small>${s.lv}</small></span><em>${S.st[s.id]?'Done':'+10 XP'}</em></button>`).join('')}</div>`;
-}
-function sayLine(i){const st=ST.find(x=>x.id==story.id),l=st.L[i];if(!Array.isArray(l))return;const w=st.c[l[0]],ks=Object.keys(st.c);speak(l[1],w[1],[1,1.25,.8][ks.indexOf(l[0])%3])}
-function openStory(id){story={id,i:0,hide:false,open:{},bad:null};view='story';render();sayLine(0)}
+function sayLine(i){const l=ST.find(x=>x.id==story.id).L[i];if(Array.isArray(l))speak('st-'+story.id+':'+i,l[1])}
+function openStory(id){ready(storyKeys(id));story={id,i:0,hide:false,open:{},bad:null};view='story';render();sayLine(0)}
 function storyView(){
   const s=story,st=ST.find(x=>x.id==s.id),L=st.L,cur=L[s.i];
-  let h=`<div class="top"><button class="x" data-a="stories" aria-label="Back to stories">×</button><div class="prog"><i style="width:${Math.min(100,(s.i+1)/L.length*100)}%"></i></div></div>
+  let h=`<div class="top"><button class="x" data-a="home" aria-label="Quit story">×</button><div class="prog"><i style="width:${Math.min(100,(s.i+1)/L.length*100)}%"></i></div></div>
   <div class="shead"><h1>${esc(st.t)}</h1><button class="btn alt" data-a="hide">${s.hide?'Show Spanish':'Listening mode'}</button></div><div class="story">`;
   L.slice(0,s.i+1).forEach((l,i)=>{
     if(Array.isArray(l)){const w=st.c[l[0]],showEs=!s.hide||s.open[i];
@@ -417,7 +431,7 @@ function storyView(){
 function snext(){
   const st=ST.find(x=>x.id==story.id);
   if(story.i>=st.L.length-1){const first=!S.st[story.id];S.st[story.id]=1;const gain=first?10:5;award(gain);save();sess={gain,right:1,tries:1,story:1};view='done';render();return}
-  story.i++;story.bad=null;render();sayLine(story.i);
+  story.i++;story.bad=null;render(true);sayLine(story.i);
 }
 function doneView(){
   const s=sess,acc=s.tries?Math.round(s.right/s.tries*100):100;
@@ -426,7 +440,7 @@ function doneView(){
   <button class="btn" data-a="home">Continue</button></div>`;
 }
 
-function cards(uid){const u=U.find(x=>x.id==uid);deck={u:uid,order:shuf(keys(u)),i:0,flip:false,rev:false};view='cards';render()}
+function cards(uid){ready(keys(U.find(x=>x.id==uid)));const u=U.find(x=>x.id==uid);deck={u:uid,order:shuf(keys(u)),i:0,flip:false,rev:false};view='cards';render()}
 function cardsView(){
   const d=deck,u=U.find(x=>x.id==d.u),k=d.order[d.i],c=card(k),front=d.rev?c.en:c.es,back=d.rev?c.es:c.en;
   return `<div class="top"><button class="x" data-a="home" aria-label="Close flashcards">×</button><div class="prog"><i style="width:${(d.i+1)/d.order.length*100}%"></i></div></div>
@@ -437,31 +451,34 @@ function cardsView(){
   <div class="row"><button class="btn alt" data-a="say" data-v="${k}">Hear it</button><button class="btn alt" data-a="dir">${d.rev?'Show Spanish first':'Show English first'}</button></div>`;
 }
 
-function vvFix(){const f=document.querySelector('.fb'),v=window.visualViewport;if(!f||!v)return;const off=Math.max(0,document.documentElement.clientHeight-v.height-v.offsetTop);f.style.bottom=off+'px';f.style.paddingBottom=off?'12px':''}
-if(window.visualViewport){visualViewport.addEventListener('resize',vvFix);visualViewport.addEventListener('scroll',vvFix)}
-function render(){
+/* Scrolling: only a change of screen, a new question that starts off screen, or a new story line moves the page. */
+let shown=null,lastId=null;
+const toApp=()=>window.scrollTo(0,$('app').getBoundingClientRect().top+window.scrollY);
+function render(advance){
   stats();
-  $('app').innerHTML=view=='lesson'?lessonView():view=='done'?doneView():view=='cards'?cardsView():view=='stories'?storiesView():view=='story'?storyView():home()+'<p class="sample">34 units, 340 words and phrases, 6 stories. Version 21 Dec, 4:15 pm.</p>';
-  if(view=='home'){window.scrollTo(0,homeY);return}
-  if(view=='story'){const el=document.querySelector('.story>:last-child');if(el&&story.i)el.scrollIntoView({block:'center'})}
-  else if(view!='lesson'||!sess||!sess.fb)window.scrollTo(0,0);
+  const app=$('app'),moved=shown!==null&&shown!==view;shown=view;
+  app.innerHTML=view=='lesson'?lessonView():view=='done'?doneView():view=='cards'?cardsView():view=='story'?storyView():home()+`<p class="sample">${U.length} units, ${allKeys().length} words and phrases, ${ST.length} stories.</p>`;
+  app.classList.toggle('full',view!='home');
+  if(moved){
+    const el=view=='home'&&lastId&&document.querySelector(`[data-p="${lastId}"]`);
+    if(el)el.scrollIntoView({block:'center'});else if(view=='home')window.scrollTo(0,0);else toApp();
+  }else if(advance===true&&view=='story'){const el=document.querySelector('.story>:last-child');if(el)el.scrollIntoView({block:'center'})}
 }
 
 const A={
-  home(){view='home';sess=null;deck=null;story=null;render()},
-  stories(){view='stories';story=null;try{tts&&tts.stop()}catch(e){}render()},
+  home(){hush();view='home';sess=null;deck=null;story=null;render()},
   story:openStory,snext,
   sayl(i){sayLine(+i)},
   tl(i){story.open[i]=!story.open[i];render()},
   hide(){story.hide=!story.hide;render()},
   sans(j,b){const st=ST.find(x=>x.id==story.id),q=st.L[story.i];if(Array.isArray(q))return;
-    if(+j==q.a){story.bad=null;story.i++;render();sayLine(story.i)}
+    if(+j==q.a){story.bad=null;story.i++;render(true);sayLine(story.i)}
     else{b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad')}},
   lesson,review,cards,check,next,
   cont(){next()},
-  say(k){speak(card(k).es)},
+  say(k){speak(k,card(k).es)},
   pick(v){if(sess.fb)return;sess.sel=+v;render()},
-  mes(k){sess.m.sel=k;speak(card(k).es);render()},
+  mes(k){sess.m.sel=k;speak(k,card(k).es);render()},
   men(k,b){const m=sess.m;if(!m.sel)return;
     if(m.sel==k){m.done.push(k);grade(k,1);sess.right++;sess.tries++;sess.xp+=1;m.sel=null;
       if(m.done.length==m.es.length)sess.fb={ok:1,msg:'All pairs matched.'};render()}
@@ -471,14 +488,12 @@ const A={
   nxt(){if(deck.i<deck.order.length-1){deck.i++;deck.flip=false;render()}else A.home()},
   dir(){deck.rev=!deck.rev;deck.flip=false;render()}
 };
-let homeY=0;
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(view=='home')homeY=window.scrollY;const f=A[b.dataset.a];if(f)f(b.dataset.v,b)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;if(a=='lesson'||a=='cards'||a=='story')lastId=b.dataset.v;else if(a=='review')lastId=null;const f=A[a];if(f)f(b.dataset.v,b)});
 document.addEventListener('keydown',e=>{if(e.key=='Enter'&&view=='lesson'&&sess){e.preventDefault();sess.fb?next():(e.target.id=='ans'||sess.sel!=null)&&check()}});
 document.addEventListener('input',e=>{if(e.target.id=='ans'&&sess)sess.typed=e.target.value});
 
 async function connect(){
   if(!window.claude?.use)return;
-  claude.use('tts').then(t=>{tts=t}).catch(()=>{});
   try{
     const db=await claude.use('db'),us=await claude.use('user');
     if(!db||!us)return;
@@ -494,11 +509,12 @@ async function connect(){
 }
 
 function boot(d){
-  if(d&&d.view=='lesson'&&d.sess){view='lesson';sess=d.sess}
-  else if(d&&d.view=='cards'&&d.deck){view='cards';deck=d.deck}
+  const ok=k=>U.some(u=>u.id==k.split(':')[0]);
+  if(d&&d.view=='lesson'&&d.sess&&d.sess.items.every(x=>(x.ks||[x.k]).every(ok))){view='lesson';sess=d.sess}
+  else if(d&&d.view=='cards'&&d.deck&&U.some(u=>u.id==d.deck.u)){view='cards';deck=d.deck}
   else if(d&&d.view=='story'&&d.story){view='story';story=d.story}
-  else if(d&&d.view=='stories')view='stories';
   render();connect();
+  const n=nextUp();if(n)ready(n.s?storyKeys(n.s.id):keys(n.u));setTimeout(stock,1500);
 }
 window.claude?.hot?.snapshot?.(()=>({view:view=='done'?'home':view,sess,deck,story}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
