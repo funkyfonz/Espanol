@@ -57,7 +57,11 @@ h1{font-size:34px;line-height:1.05;margin:0 0 8px;font-weight:900}
 .review .btn{width:auto;flex:none}
 .path{display:flex;flex-direction:column;align-items:center;gap:26px;padding:20px 0}
 .unit{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
-.node{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:30px;color:#fff;background:conic-gradient(var(--red) calc(var(--p)*1%),var(--line) 0);padding:7px}
+.node{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:30px;color:#fff;background:conic-gradient(var(--red) calc(var(--s)*1%),#f29aa5 0 calc(var(--p)*1%),var(--line) 0);padding:7px}
+.node.gold{background:#FCD116}
+.unit .prg{color:var(--ink);font-size:14px}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);font-weight:700;margin:14px 0 0}
+.key .sw{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}.sw.lr{background:#f29aa5}.sw.st{background:var(--red)}
 .node b{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:var(--blue);box-shadow:0 5px 0 #001634}
 .node:active b{transform:translateY(3px);box-shadow:0 2px 0 #001634}
 .path h2{align-self:stretch;margin:14px 0 -6px;padding:10px 16px;border-radius:14px;background:var(--blue);color:#fff;font-size:18px;text-align:center}
@@ -262,7 +266,9 @@ let S=load(),view='home',sess=null,deck=null,story=null,docRef=null,writing=fals
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(docRef)push()}
 async function push(){if(writing){again=true;return}writing=true;try{await docRef.set(JSON.parse(JSON.stringify(S)))}catch(e){}writing=false;if(again){again=false;push()}}
 const isDue=k=>S.c[k]&&S.c[k].due<=day();
-const learned=u=>keys(u).filter(k=>S.c[k]&&S.c[k].box>0).length;
+const learned=u=>keys(u).filter(k=>S.c[k]&&(S.c[k].l||S.c[k].box>0)).length;
+const strong=u=>keys(u).filter(k=>S.c[k]&&S.c[k].box>=3).length;
+const CHK='<svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',STAR='<svg width="42" height="42" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z" fill="#FCD116"/></svg>';
 const dueAll=()=>allKeys().filter(isDue);
 
 function stats(){
@@ -287,9 +293,10 @@ function home(){
   return `<p class="hint">Beginner · Bogotá, Colombia</p><h1>Tu camino</h1>
   <div class="review"><p>${d?d+' word'+(d>1?'s':'')+' due for review':'No reviews due. Start a lesson below.'}</p>${d?'<button class="btn" data-a="review">Review</button>':''}</div>
   <div class="review stories"><p>Historias: ${ST.filter(s=>S.st[s.id]).length}/${ST.length} audio stories done</p><button class="btn" data-a="stories">Listen</button></div>
-  <div class="path">${U.map((u,i)=>{const l=learned(u),off=[0,70,0,-70][i%4];return `${i==0?'<h2>Survival</h2>':u.ph?`<h2>${u.ph}</h2>`:''}<div class="unit" style="transform:translateX(${off}px)">
-  <button class="node" style="--p:${l*10}" data-a="lesson" data-v="${u.id}" aria-label="Start ${u.t} lesson"><b>${i+1}</b></button>
-  <h3>${u.t}</h3><small>${u.d} · ${l}/10</small><button class="link" data-a="cards" data-v="${u.id}">Flashcards</button></div>`}).join('')}</div>`;
+  <div class="key"><span><i class="sw lr"></i>Learned: answered right at least once</span><span><i class="sw st"></i>Strong: remembered across several days</span><span>Each unit takes about 3 lessons to learn all 10 words, then reviews make them strong.</span></div>
+  <div class="path">${U.map((u,i)=>{const l=learned(u),g=strong(u),n=u.c.length,off=[0,70,0,-70][i%4],lab=g==n?'Mastered':l==n?`All ${n} learned · ${g} strong`:`${l}/${n} learned · ${g} strong`;return `${i==0?'<h2>Survival</h2>':u.ph?`<h2>${u.ph}</h2>`:''}<div class="unit" style="transform:translateX(${off}px)">
+  <button class="node ${g==n?'gold':''}" style="--p:${l/n*100};--s:${g/n*100}" data-a="lesson" data-v="${u.id}" aria-label="Start ${u.t} lesson"><b>${g==n?STAR:l==n?CHK:i+1}</b></button>
+  <h3>${u.t}</h3><small>${u.d}</small><small class="prg">${lab}</small><button class="link" data-a="cards" data-v="${u.id}">Flashcards</button></div>`}).join('')}</div>`;
 }
 
 function build(ks,isReview){
@@ -347,7 +354,7 @@ const strip=s=>s.toLowerCase().replace(/[¿?¡!.,]/g,'').replace(/\s+/g,' ').tri
 const flat=s=>strip(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function grade(k,ok){
   const c=S.c[k]||{box:0,due:day()};
-  if(ok){if(!sess.up[k]){c.box=Math.min(c.box+1,6);sess.up[k]=1}}
+  if(ok){c.l=1;if(!sess.up[k]){c.box=Math.min(c.box+1,6);sess.up[k]=1}}
   else{c.box=0;sess.up[k]=1}
   c.due=day(IV[c.box]);S.c[k]=c;
 }
