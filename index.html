@@ -339,7 +339,7 @@ function lessonView(){
   if(!it.o&&it.t!='type')it.o=opts(it.k,it.t=='mc'?'en':'es');
   if(it.t=='mc')h+=`<p class="q">What does this mean?</p><div class="big">${esc(c.es)} ${spk(it.k)}</div>`;
   else if(it.t=='mcr')h+=`<p class="q">How do you say…</p><div class="big">${esc(c.en)}</div>`;
-  else h+=`<p class="q">Write this in Spanish</p><div class="big">${esc(c.en)}</div><input class="ans" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type in Spanish" ${s.fb?'disabled':''} value="${esc(s.typed||'')}">`;
+  else h+=`<p class="q">Write this in Spanish</p><div class="big">${esc(c.en)}</div><input class="ans" id="ans" name="spanish-answer" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type in Spanish" ${s.fb?'disabled':''} value="${esc(s.typed||'')}">`;
   if(it.o)h+=`<div class="opts">${it.o.map((o,i)=>`<button class="opt ${s.sel===i?'on':''}" data-a="pick" data-v="${i}" ${s.fb?'disabled':''}>${esc(o)}</button>`).join('')}</div>`;
   return h+fb();
 }
@@ -432,9 +432,12 @@ function cardsView(){
   <div class="row"><button class="btn alt" data-a="say" data-v="${k}">Hear it</button><button class="btn alt" data-a="dir">${d.rev?'Show Spanish first':'Show English first'}</button></div>`;
 }
 
+function vvFix(){const f=document.querySelector('.fb'),v=window.visualViewport;if(!f||!v)return;const off=Math.max(0,document.documentElement.clientHeight-v.height-v.offsetTop);f.style.bottom=off+'px';f.style.paddingBottom=off?'12px':''}
+if(window.visualViewport){visualViewport.addEventListener('resize',vvFix);visualViewport.addEventListener('scroll',vvFix)}
 function render(){
   stats();
   $('app').innerHTML=view=='lesson'?lessonView():view=='done'?doneView():view=='cards'?cardsView():view=='stories'?storiesView():view=='story'?storyView():home()+'<p class="sample">34 units, 340 words and phrases, 6 stories.</p>';
+  vvFix();
   if(view=='story'){const el=document.querySelector('.story>:last-child');if(el&&story.i)el.scrollIntoView({block:'center'})}
   else if(view!='lesson'||!sess||!sess.fb)window.scrollTo(0,0);
 }
