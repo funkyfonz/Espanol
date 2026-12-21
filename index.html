@@ -155,6 +155,8 @@ const U=[
 {id:'slluv',t:'Cae la lluvia',d:'Elia y Elizabeth · Colombia',c:[["la lluvia","the rain"],["cae la lluvia","the rain is falling"],["llueve","it rains"],["el cielo","the sky"],["las nubes","the clouds"],["la ventana","the window"],["mojado","wet"],["una lágrima","a tear"],["el recuerdo","the memory"],["te extraño","I miss you"]]},
 {id:'sser',t:'Triste serenata',d:'YoSoyMatt',c:[["triste","sad"],["la serenata","the serenade"],["cantar","to sing"],["la guitarra","the guitar"],["bajo tu ventana","under your window"],["la luna","the moon"],["te fuiste","you left"],["me duele","it hurts me"],["sin ti","without you"],["llorar","to cry"]]},
 {id:'srosa',t:'Rosa',d:'J Balvin · Medellín',c:[["rosa","pink"],["los colores","the colors"],["rojo","red"],["amarillo","yellow"],["azul","blue"],["verde","green"],["morado","purple"],["negro","black"],["blanco","white"],["el parche","the hangout, the plan (Colombia)"]]},
+{id:'sesp',t:'Espacio en tu corazón',d:'Enrique Iglesias',c:[["el espacio","the space, room"],["un espacio en tu corazón","a place in your heart"],["déjame entrar","let me in"],["abrir","to open"],["esperar","to wait"],["la oportunidad","the chance"],["dame una oportunidad","give me a chance"],["para siempre","forever"],["mi vida","my life (also: darling)"],["quédate conmigo","stay with me"]]},
+{id:'sculpa',t:'Échame la culpa',d:'Luis Fonsi, Demi Lovato',c:[["échame la culpa","blame me"],["la culpa","the blame, the fault"],["es mi culpa","it's my fault"],["no es tu culpa","it's not your fault"],["el error","the mistake"],["olvídalo","forget it"],["me da igual","I don't care"],["ya no","not anymore"],["despacio","slowly"],["¿quién tiene la culpa?","whose fault is it?"]]},
 {id:'dom',ph:'Bonus',t:'Dominicanismos',d:'Dominican slang',c:[['¿qué lo que?',"what's up?"],['tranquilo','chill, all good'],['vaina','thing, stuff'],['chévere','cool, great'],['jevi','awesome'],['un chin','a little bit'],['guagua','bus'],['ahorita','in a bit (maybe hours)'],['colmado','corner store'],['concho','shared taxi']]}
 ];
 const ST=[
@@ -425,7 +427,7 @@ function cardsView(){
 
 function render(){
   stats();
-  $('app').innerHTML=view=='lesson'?lessonView():view=='done'?doneView():view=='cards'?cardsView():view=='stories'?storiesView():view=='story'?storyView():home()+'<p class="sample">32 units, 320 words and phrases, 6 stories.</p>';
+  $('app').innerHTML=view=='lesson'?lessonView():view=='done'?doneView():view=='cards'?cardsView():view=='stories'?storiesView():view=='story'?storyView():home()+'<p class="sample">34 units, 340 words and phrases, 6 stories.</p>';
   if(view=='story'){const el=document.querySelector('.story>:last-child');if(el&&story.i)el.scrollIntoView({block:'center'})}
   else if(view!='lesson'||!sess||!sess.fb)window.scrollTo(0,0);
 }
