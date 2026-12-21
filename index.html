@@ -442,6 +442,7 @@ if(window.visualViewport){visualViewport.addEventListener('resize',vvFix);visual
 function render(){
   stats();
   $('app').innerHTML=view=='lesson'?lessonView():view=='done'?doneView():view=='cards'?cardsView():view=='stories'?storiesView():view=='story'?storyView():home()+'<p class="sample">34 units, 340 words and phrases, 6 stories.</p>';
+  if(view=='home'){window.scrollTo(0,homeY);return}
   if(view=='story'){const el=document.querySelector('.story>:last-child');if(el&&story.i)el.scrollIntoView({block:'center'})}
   else if(view!='lesson'||!sess||!sess.fb)window.scrollTo(0,0);
 }
@@ -470,7 +471,8 @@ const A={
   nxt(){if(deck.i<deck.order.length-1){deck.i++;deck.flip=false;render()}else A.home()},
   dir(){deck.rev=!deck.rev;deck.flip=false;render()}
 };
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=A[b.dataset.a];if(f)f(b.dataset.v,b)});
+let homeY=0;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(view=='home')homeY=window.scrollY;const f=A[b.dataset.a];if(f)f(b.dataset.v,b)});
 document.addEventListener('keydown',e=>{if(e.key=='Enter'&&view=='lesson'&&sess){e.preventDefault();sess.fb?next():(e.target.id=='ans'||sess.sel!=null)&&check()}});
 document.addEventListener('input',e=>{if(e.target.id=='ans'&&sess)sess.typed=e.target.value});
 
