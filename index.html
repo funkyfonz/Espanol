@@ -90,11 +90,11 @@ h1{font-size:34px;line-height:1.05;margin:0 0 8px;font-weight:900}
 input.ans{width:100%;font:inherit;font-size:18px;font-weight:700;padding:14px 16px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);margin:20px 0}
 .intro{background:var(--blue2);border-radius:20px;padding:22px;margin:4px 0 22px}
 .intro .en{font-size:20px;color:var(--mute);font-weight:700}
-.fb{position:fixed;left:0;right:0;bottom:0;z-index:5;margin:0 auto;max-width:620px;padding:16px 16px calc(16px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;background:var(--bg)}
-#app{padding-bottom:240px}
+.fb{margin:4px -16px 0;padding:0 16px 16px;border-radius:0 0 18px 18px}
+.fb h4{margin-top:14px}
 .fb.ok{background:var(--okbg)}.fb.no{background:var(--badbg)}
 .fb h4{margin:0 0 2px;font-size:20px}.fb.ok h4{color:var(--ok)}.fb.no h4{color:var(--red)}
-.fb p{margin:0 0 12px;font-weight:700}
+.fb p{margin:0;font-weight:700}
 .fb.ok .btn{background:var(--ok);box-shadow:0 4px 0 #11592f}
 </style>
 
@@ -350,7 +350,7 @@ function lessonView(){
 }
 function fb(){
   const s=sess,it=s.items[s.i];
-  if(s.fb)return `<div class="fb ${s.fb.ok?'ok':'no'}"><h4>${s.fb.ok?'¡Excelente!':'Not quite'}</h4><p>${esc(s.fb.msg)}</p><button class="btn" data-a="next">Continue</button></div>`;
+  if(s.fb)return `<div class="fb ${s.fb.ok?'ok':'no'}"><button class="btn" data-a="next">Continue</button><h4>${s.fb.ok?'¡Excelente!':'Not quite'}</h4><p>${esc(s.fb.msg)}</p></div>`;
   if(it.t=='match')return '';
   return `<div class="fb"><button class="btn" data-a="check" ${it.t!='type'&&s.sel==null?'disabled':''}>Check</button></div>`;
 }
@@ -442,7 +442,6 @@ if(window.visualViewport){visualViewport.addEventListener('resize',vvFix);visual
 function render(){
   stats();
   $('app').innerHTML=view=='lesson'?lessonView():view=='done'?doneView():view=='cards'?cardsView():view=='stories'?storiesView():view=='story'?storyView():home()+'<p class="sample">34 units, 340 words and phrases, 6 stories.</p>';
-  vvFix();
   if(view=='story'){const el=document.querySelector('.story>:last-child');if(el&&story.i)el.scrollIntoView({block:'center'})}
   else if(view!='lesson'||!sess||!sess.fb)window.scrollTo(0,0);
 }
