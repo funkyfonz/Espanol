@@ -441,7 +441,7 @@ function vvFix(){const f=document.querySelector('.fb'),v=window.visualViewport;i
 if(window.visualViewport){visualViewport.addEventListener('resize',vvFix);visualViewport.addEventListener('scroll',vvFix)}
 function render(){
   stats();
-  $('app').innerHTML=view=='lesson'?lessonView():view=='done'?doneView():view=='cards'?cardsView():view=='stories'?storiesView():view=='story'?storyView():home()+'<p class="sample">34 units, 340 words and phrases, 6 stories.</p>';
+  $('app').innerHTML=view=='lesson'?lessonView():view=='done'?doneView():view=='cards'?cardsView():view=='stories'?storiesView():view=='story'?storyView():home()+'<p class="sample">34 units, 340 words and phrases, 6 stories. Version 21 Dec, 4:15 pm.</p>';
   if(view=='home'){window.scrollTo(0,homeY);return}
   if(view=='story'){const el=document.querySelector('.story>:last-child');if(el&&story.i)el.scrollIntoView({block:'center'})}
   else if(view!='lesson'||!sess||!sess.fb)window.scrollTo(0,0);
@@ -504,6 +504,6 @@ window.claude?.hot?.snapshot?.(()=>({view:view=='done'?'home':view,sess,deck,sto
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
 </script>
-<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+<script>if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!done){done=true;location.reload()}});addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}))}</script>
 </body>
 </html>
